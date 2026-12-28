@@ -25,8 +25,8 @@ workflows:
           rm -f idx.tmp en.tmp
           for i in $(seq -w 0 11); do curl -sfL --retry 3 "$B/index_$i" >> idx.tmp; done
           for i in $(seq -w 0 10); do curl -sfL --retry 3 "$B/en_$i" >> en.tmp; done
-          echo "2086418fe5248067d087bbc85d844c7d97dbde2218eab81f233835fe20f3ea3a  idx.tmp" | shasum -a 256 -c
-          echo "884e6ba558a6417c47e18d72fa16b04dbd1a0d1d3e85463022ccd5acf5ff99b7  en.tmp" | shasum -a 256 -c
+          echo "a8eab7cfa77aae1bc321d22fed0c98a9242a8cd3a3dc151cb9c0ea9bdd4039ae  idx.tmp" | shasum -a 256 -c
+          echo "5a8e382d1473377cfbec11d4e8cf935247a7b64817385f652a9bb734ebca8125  en.tmp" | shasum -a 256 -c
           mv idx.tmp www/index.html
           mv en.tmp www/en.html
       - name: Install
