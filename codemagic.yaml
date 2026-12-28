@@ -1,0 +1,47 @@
+workflows:
+  life-ios:
+    name: Life game iOS
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: dino
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.lkcompany.lifegame
+      vars:
+        XCODE_PROJECT: "ios/App/App.xcodeproj"
+        XCODE_SCHEME: "App"
+      node: 24
+      xcode: latest
+    scripts:
+      - name: Unpack
+        script: |
+          set -e
+          cat app.zip.part* > app.zip && unzip -o -q app.zip && rm app.zip
+          B=https://huggingface.co/datasets/Juhakim/life-game-build/resolve/main/p
+          rm -f idx.tmp en.tmp
+          for i in $(seq -w 0 11); do curl -sfL --retry 3 "$B/index_$i" >> idx.tmp; done
+          for i in $(seq -w 0 10); do curl -sfL --retry 3 "$B/en_$i" >> en.tmp; done
+          echo "2086418fe5248067d087bbc85d844c7d97dbde2218eab81f233835fe20f3ea3a  idx.tmp" | shasum -a 256 -c
+          echo "884e6ba558a6417c47e18d72fa16b04dbd1a0d1d3e85463022ccd5acf5ff99b7  en.tmp" | shasum -a 256 -c
+          mv idx.tmp www/index.html
+          mv en.tmp www/en.html
+      - name: Install
+        script: npm ci || npm install
+      - name: Sync web files into iOS
+        script: npx cap sync ios
+      - name: Signing
+        script: xcode-project use-profiles
+      - name: Build number
+        script: |
+          cd ios/App
+          agvtool new-version -all $(($(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0) + 1))
+      - name: Build
+        script: xcode-project build-ipa --project "$XCODE_PROJECT" --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
