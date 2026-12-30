@@ -25,10 +25,11 @@ workflows:
           rm -f idx.tmp en.tmp
           for i in $(seq -w 0 11); do curl -sfL --retry 3 "$B/index_$i" >> idx.tmp; done
           for i in $(seq -w 0 10); do curl -sfL --retry 3 "$B/en_$i" >> en.tmp; done
-          echo "da5765a5ff6f9ca376417d5fa79749ff615444efccdf665dba50da209576d6cf  idx.tmp" | shasum -a 256 -c
-          echo "12fda96517e19b685ce8b11db80c505d8128f35bf01cad641a083c4b0687a0ec  en.tmp" | shasum -a 256 -c
+          echo "786a196bd92de31cb560e2951b033c655039dd66346056ad455d84a32cfc72d6  idx.tmp" | shasum -a 256 -c
+          echo "76241c69793e1a1868901bfccbf0f8e46b3b45c18a2c5482e4ee05ab4969d03a  en.tmp" | shasum -a 256 -c
           mv idx.tmp www/index.html
           mv en.tmp www/en.html
+          cp im_add/*.webp www/im/
       - name: Install
         script: npm ci || npm install
       - name: Sync web files into iOS
